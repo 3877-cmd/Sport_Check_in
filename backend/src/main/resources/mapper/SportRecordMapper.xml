@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sport.mapper.SportRecordMapper">
+    <resultMap id="BaseResultMap" type="com.sport.entity.SportRecord">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="sport_type_id" property="sportTypeId"/>
+        <result column="sport_type_name" property="sportTypeName"/>
+        <result column="duration" property="duration"/>
+        <result column="calories" property="calories"/>
+        <result column="points" property="points"/>
+        <result column="checkin_time" property="checkinTime"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM sport_record
+        <where>
+            user_id = #{userId}
+            <if test="startDate != null">
+                AND DATE(checkin_time) >= DATE(#{startDate})
+            </if>
+            <if test="endDate != null">
+                AND DATE(checkin_time) &lt;= DATE(#{endDate})
+            </if>
+        </where>
+        ORDER BY checkin_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM sport_record
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="startDate != null">
+                AND DATE(checkin_time) >= DATE(#{startDate})
+            </if>
+            <if test="endDate != null">
+                AND DATE(checkin_time) &lt;= DATE(#{endDate})
+            </if>
+        </where>
+        ORDER BY checkin_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM sport_record WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sport_record (user_id, sport_type_id, sport_type_name, duration, calories, points, checkin_time, remark)
+        VALUES (#{userId}, #{sportTypeId}, #{sportTypeName}, #{duration}, #{calories}, #{points}, #{checkinTime}, #{remark})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM sport_record WHERE id = #{id}
+    </delete>
+
+    <select id="selectWeeklyStats" resultType="map">
+        SELECT 
+            DATE(checkin_time) as date,
+            SUM(duration) as duration,
+            SUM(calories) as calories
+        FROM sport_record
+        WHERE user_id = #{userId}
+        AND checkin_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+        GROUP BY DATE(checkin_time)
+        ORDER BY date
+    </select>
+
+    <select id="selectMonthlyStats" resultType="map">
+        SELECT 
+            DATE(checkin_time) as date,
+            SUM(duration) as duration,
+            SUM(calories) as calories
+        FROM sport_record
+        WHERE user_id = #{userId}
+        AND checkin_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+        GROUP BY DATE(checkin_time)
+        ORDER BY date
+    </select>
+
+    <select id="selectTodayTotalDuration" resultType="int">
+        SELECT COALESCE(SUM(duration), 0) FROM sport_record
+        WHERE user_id = #{userId} AND DATE(checkin_time) = CURDATE()
+    </select>
+
+    <select id="selectTodayTotalCalories" resultType="int">
+        SELECT COALESCE(SUM(calories), 0) FROM sport_record
+        WHERE user_id = #{userId} AND DATE(checkin_time) = CURDATE()
+    </select>
+
+    <!-- Dashboard 统计 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM sport_record
+    </select>
+
+    <select id="countToday" resultType="long">
+        SELECT COUNT(*) FROM sport_record WHERE DATE(checkin_time) = CURDATE()
+    </select>
+
+    <select id="countByDate" resultType="long">
+        SELECT COUNT(*) FROM sport_record WHERE DATE(checkin_time) = #{date}
+    </select>
+
+    <select id="selectSportTypeDistribution" resultType="map">
+        SELECT 
+            sport_type_name as name,
+            COUNT(*) as count
+        FROM sport_record
+        WHERE sport_type_name IS NOT NULL
+        GROUP BY sport_type_name
+        ORDER BY count DESC
+    </select>
+
+    <!-- 推荐算法：统计指定用户列表的运动类型打卡次数 -->
+    <select id="selectSportTypeCountByUserIds" resultType="map">
+        SELECT 
+            sport_type_id,
+            COUNT(*) as count
+        FROM sport_record
+        WHERE user_id IN
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+        AND sport_type_id IS NOT NULL
+        GROUP BY sport_type_id
+        ORDER BY count DESC
+    </select>
+
+    <!-- 推荐算法：获取热门运动类型（基于所有用户数据） -->
+    <select id="selectPopularSportTypes" resultType="map">
+        SELECT 
+            sport_type_id,
+            COUNT(*) as count
+        FROM sport_record
+        WHERE sport_type_id IS NOT NULL
+        GROUP BY sport_type_id
+        ORDER BY count DESC
+        LIMIT #{limit}
+    </select>
+</mapper>
+

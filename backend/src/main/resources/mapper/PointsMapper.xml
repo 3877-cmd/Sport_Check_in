@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sport.mapper.PointsMapper">
+    <resultMap id="BaseResultMap" type="com.sport.entity.Points">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="points" property="points"/>
+        <result column="level" property="level"/>
+        <result column="today_points" property="todayPoints"/>
+        <result column="week_points" property="weekPoints"/>
+        <result column="month_points" property="monthPoints"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectRankingList" resultMap="BaseResultMap">
+        SELECT * FROM points
+        ORDER BY points DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM points WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO points (user_id, username, points, level, today_points, week_points, month_points)
+        VALUES (#{userId}, #{username}, #{points}, #{level}, #{todayPoints}, #{weekPoints}, #{monthPoints})
+    </insert>
+
+    <update id="update">
+        UPDATE points
+        <set>
+            <if test="points != null">points = #{points},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="todayPoints != null">today_points = #{todayPoints},</if>
+            <if test="weekPoints != null">week_points = #{weekPoints},</if>
+            <if test="monthPoints != null">month_points = #{monthPoints},</if>
+        </set>
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="updatePoints">
+        UPDATE points SET points = #{points} WHERE user_id = #{userId}
+    </update>
+
+    <!-- Dashboard 统计 -->
+    <select id="sumTotalPoints" resultType="long">
+        SELECT COALESCE(SUM(points), 0) FROM points
+    </select>
+
+    <select id="selectTopPoints" resultType="map">
+        SELECT 
+            username,
+            points
+        FROM points
+        ORDER BY points DESC
+        LIMIT #{limit}
+    </select>
+</mapper>
+

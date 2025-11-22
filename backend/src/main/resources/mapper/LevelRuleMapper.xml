@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sport.mapper.LevelRuleMapper">
+    <resultMap id="BaseResultMap" type="com.sport.entity.LevelRule">
+        <id column="id" property="id"/>
+        <result column="level" property="level"/>
+        <result column="level_name" property="levelName"/>
+        <result column="min_points" property="minPoints"/>
+        <result column="max_points" property="maxPoints"/>
+        <result column="icon" property="icon"/>
+        <result column="description" property="description"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM level_rule ORDER BY level ASC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM level_rule WHERE id = #{id}
+    </select>
+
+    <select id="selectByLevel" resultMap="BaseResultMap">
+        SELECT * FROM level_rule WHERE level = #{level}
+    </select>
+
+    <select id="selectByPoints" resultMap="BaseResultMap">
+        SELECT * FROM level_rule 
+        WHERE min_points &lt;= #{points}
+        AND (max_points IS NULL OR max_points >= #{points})
+        ORDER BY level DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO level_rule (level, level_name, min_points, max_points, icon, description)
+        VALUES (#{level}, #{levelName}, #{minPoints}, #{maxPoints}, #{icon}, #{description})
+    </insert>
+
+    <update id="update">
+        UPDATE level_rule
+        <set>
+            <if test="level != null">level = #{level},</if>
+            <if test="levelName != null">level_name = #{levelName},</if>
+            <if test="minPoints != null">min_points = #{minPoints},</if>
+            <if test="maxPoints != null">max_points = #{maxPoints},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM level_rule WHERE id = #{id}
+    </delete>
+</mapper>
+

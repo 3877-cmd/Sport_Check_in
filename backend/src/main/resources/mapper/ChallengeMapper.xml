@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sport.mapper.ChallengeMapper">
+    <resultMap id="BaseResultMap" type="com.sport.entity.Challenge">
+        <id column="id" property="id"/>
+        <result column="initiator_id" property="initiatorId"/>
+        <result column="initiator_name" property="initiatorName"/>
+        <result column="receiver_id" property="receiverId"/>
+        <result column="receiver_name" property="receiverName"/>
+        <result column="sport_type_id" property="sportTypeId"/>
+        <result column="sport_type_name" property="sportTypeName"/>
+        <result column="target_duration" property="targetDuration"/>
+        <result column="initiator_duration" property="initiatorDuration"/>
+        <result column="receiver_duration" property="receiverDuration"/>
+        <result column="status" property="status"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM challenge
+        WHERE initiator_id = #{userId} OR receiver_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM challenge WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO challenge (initiator_id, initiator_name, receiver_id, receiver_name, sport_type_id, sport_type_name, target_duration, status, start_time)
+        VALUES (#{initiatorId}, #{initiatorName}, #{receiverId}, #{receiverName}, #{sportTypeId}, #{sportTypeName}, #{targetDuration}, #{status}, #{startTime})
+    </insert>
+
+    <update id="update">
+        UPDATE challenge
+        <set>
+            <if test="initiatorDuration != null">initiator_duration = #{initiatorDuration},</if>
+            <if test="receiverDuration != null">receiver_duration = #{receiverDuration},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM challenge WHERE id = #{id}
+    </delete>
+
+    <!-- Dashboard 统计 -->
+    <select id="countActive" resultType="long">
+        SELECT COUNT(*) FROM challenge WHERE status = 1
+    </select>
+</mapper>
+
